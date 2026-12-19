@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071329" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FX Development Remote</title>
+  <style>
+    /* =========================================================================
+       FX Development Company Design Tokens & Native APK Viewport Lock
+       ========================================================================= */
+    :root {
+      --bg-deep: #071329;
+      --bg-cobalt: #0d2b6b;
+      --surface: #0b1933;
+      --surface-2: #112347;
+      --surface-3: #173061;
+      --border: #1e3a6e;
+      --text: #ebf4ff;
+      --muted: #8fb0dc;
+      --royal: #0066ff;
+      --cyan: #00c8ff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at 50% -10%, #0d2b6b 0%, #071329 68%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    input, textarea, select, pre {
+      user-select: text;
+    }
+
+    /* =========================================================================
+       Animated Splash Screen (Circular FX Development Company Logo)
+       ========================================================================= */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 200, 255, 0.18), transparent 55%),
+        radial-gradient(circle at 50% 10%, #0d2b6b 0%, #071329 75%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 1;
+      transform: scale(1);
+      transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+        backdrop-filter 520ms ease;
+    }
+
+    .splash-overlay.exiting {
+      opacity: 0;
+      transform: scale(1.14);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      position: relative;
+      width: min(64vw, 256px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 0 28px rgba(0, 200, 255, 0.35));
+    }
+
+    .splash-halo {
+      position: absolute;
+      inset: -6%;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(0, 200, 255, 0.85) 75deg,
+        rgba(0, 102, 255, 0.15) 180deg,
+        rgba(0, 200, 255, 0.55) 290deg,
+        transparent 360deg
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      animation: splashSpin 3.2s linear infinite;
+    }
+
+    .splash-svg {
+      width: 100%;
+      height: 100%;
+      animation: splashPulse 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .splash-tagline {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--cyan);
+      font-style: italic;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .splash-progress {
+      width: min(70vw, 240px);
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(235, 244, 255, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(0, 200, 255, 0.28);
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--royal), var(--cyan));
+      transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes splashSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes splashPulse {
+      0% { opacity: 0; transform: scale(0.78); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-halo, .splash-svg { animation: none; }
+      .splash-overlay, .splash-progress-bar { transition-duration: 120ms; }
+    }
+
+    /* =========================================================================
+       Locked Native App Shell
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg-deep);
+      border-left: 1px solid rgba(30, 58, 110, 0.45);
+      border-right: 1px solid rgba(30, 58, 110, 0.45);
+    }
+
+    .top-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      background: linear-gradient(180deg, #0d2b6b 0%, #091836 100%);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .fx-badge {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #e8f6ff, #cfe9ff 68%, #0066ff 100%);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 200, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: -0.05em;
+      color: #071329;
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.69rem;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warn);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      white-space: nowrap;
+    }
+
+    .status-chip.live {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hdr-btn {
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hdr-btn:active { background: var(--surface-3); }
+
+    /* =========================================================================
+       Isolated Screens (Zero Sliding, Zero Overlap)
+       ========================================================================= */
+    .screens-host {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 12px 12px 20px;
+      gap: 10px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    #screen-mouse.active {
+      overflow: hidden;
+      padding-bottom: 12px;
+    }
+
+    /* =========================================================================
+       Bottom 5-Tab Native Navigation
+       ========================================================================= */
+    .bottom-nav {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px 6px calc(6px + var(--safe-bottom));
+      background: #081530;
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .nav-btn {
+      min-height: 50px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(0, 102, 255, 0.28), rgba(0, 200, 255, 0.12));
+      border-color: rgba(0, 200, 255, 0.45);
+    }
+
+    /* =========================================================================
+       Cards, Grids & Controls
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+    .btn {
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      border-color: var(--cyan);
+      background: var(--surface-3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal), #0095ff);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 102, 255, 0.35);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .btn-ok {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .btn-ghost {
+      background: #081327;
+      color: var(--muted);
+    }
+
+    /* Rockers & D-Pad */
+    .rocker-layout {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) 72px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .rocker {
+      background: #081327;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .rocker-lbl {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .rocker .btn { width: 100%; min-height: 44px; padding: 0; }
+
+    .center-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-width: 286px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 200, 255, 0.12), #081327 72%);
+      border: 1px solid var(--border);
+    }
+
+    .dpad-btn {
+      min-height: 54px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active { transform: scale(0.94); border-color: var(--cyan); }
+
+    .dpad-ok {
+      background: linear-gradient(135deg, var(--cyan), var(--royal));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(0, 200, 255, 0.4);
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding: 9px;
+      border-radius: var(--radius);
+      background: #081327;
+      border: 1px solid var(--border);
+    }
+
+    .apps-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .apps-strip::-webkit-scrollbar { display: none; }
+
+    .app-pill {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #081327;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .app-pill:active { border-color: var(--cyan); }
+
+    /* Trackpad */
+    .trackpad {
+      flex: 1;
+      min-height: 200px;
+      border-radius: 18px;
+      border: 1px solid rgba(0, 200, 255, 0.4);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 200, 255, 0.16), rgba(0, 102, 255, 0.08) 45%, #081327 78%);
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+    }
+
+    .trackpad strong { color: var(--text); font-size: 0.96rem; }
+
+    /* Forms & Inspector */
+    .lbl {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #081327;
+      color: var(--text);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; color: var(--muted); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #081327;
+      color: var(--cyan);
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .filter-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter-btn {
+      min-height: 34px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #081327;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      color: var(--cyan);
+      border-color: var(--cyan);
+      background: var(--surface-2);
+    }
+
+    .log-box {
+      height: 170px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #081327;
+      font-family: ui-monospace, monospace;
+      font-size: 0.71rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pre-box {
+      margin: 0;
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #081327;
+      color: #cfe8ff;
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      overflow-x: auto;
+      max-height: 125px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #081327;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--royal), var(--cyan));
+      transition: width 200ms ease;
+    }
+
+    .warn-box {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 0.75rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Animated Splash Screen (Circular FX Development Company Logo) -->
+  <div id="splashOverlay" class="splash-overlay" role="dialog" aria-label="FX Development Remote Splash">
+    <div class="splash-logo-wrap">
+      <div class="splash-halo" aria-hidden="true"></div>
+      <svg class="splash-svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="FX Development Company Logo">
+        <defs>
+          <radialGradient id="fxBgDisc" cx="50%" cy="42%" r="55%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="72%" stop-color="#e3f3ff" />
+            <stop offset="100%" stop-color="#b9dcff" />
+          </radialGradient>
+          <linearGradient id="fxRingGrad" x1="20" y1="20" x2="300" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00c8ff" />
+            <stop offset="45%" stop-color="#0066ff" />
+            <stop offset="100%" stop-color="#071d52" />
+          </linearGradient>
+          <linearGradient id="fxLetterGrad" x1="55" y1="75" x2="245" y2="205" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00c8ff" />
+            <stop offset="52%" stop-color="#0066ff" />
+            <stop offset="100%" stop-color="#082463" />
+          </linearGradient>
+        </defs>
+        <circle cx="160" cy="160" r="151" fill="url(#fxBgDisc)" stroke="url(#fxRingGrad)" stroke-width="11" />
+        <circle cx="160" cy="160" r="139" stroke="#00c8ff" stroke-opacity="0.35" stroke-width="1.5" />
+        <!-- Orbital swooshes -->
+        <path d="M56 205C72 246 130 256 184 226" stroke="url(#fxRingGrad)" stroke-width="9" stroke-linecap="round" />
+        <path d="M214 68C258 84 270 132 235 178" stroke="#00c8ff" stroke-width="8" stroke-linecap="round" />
+        <!-- Stylized FX mark -->
+        <path d="M74 102C74 91 83 84 95 84H188L174 112H112L106 128H158L145 154H98L84 198H56L74 102Z" fill="url(#fxLetterGrad)" />
+        <path d="M168 84H205L222 121L252 84H284L238 141L272 198H236L215 161L185 198H151L199 141L168 84Z" fill="url(#fxLetterGrad)" />
+        <!-- Code </> mark -->
+        <path d="M132 125L120 136L132 147M150 125L162 136L150 147M144 123L138 149" stroke="#0d2b6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Laptop & pixel squares -->
+        <rect x="228" y="152" width="46" height="30" rx="4" stroke="#0d2b6b" stroke-width="4" fill="#ebf4ff" />
+        <path d="M220 185H282" stroke="#0d2b6b" stroke-width="5" stroke-linecap="round" />
+        <rect x="234" y="160" width="22" height="3" rx="1.5" fill="#0066ff" />
+        <rect x="234" y="167" width="30" height="3" rx="1.5" fill="#00c8ff" />
+        <rect x="234" y="174" width="16" height="3" rx="1.5" fill="#0d2b6b" />
+        <rect x="242" y="102" width="16" height="16" rx="2" fill="#0066ff" />
+        <rect x="263" y="84" width="13" height="13" rx="2" fill="#00c8ff" />
+        <rect x="263" y="104" width="11" height="11" rx="2" fill="#0d2b6b" />
+        <!-- Wordmark -->
+        <text x="160" y="232" text-anchor="middle" fill="#0a245e" font-size="23" font-weight="900" letter-spacing="2.5">FX DEVELOPMENT</text>
+        <text x="160" y="254" text-anchor="middle" fill="#0088e8" font-size="11" font-weight="700" letter-spacing="4.5">REMOTE APK</text>
+      </svg>
+    </div>
+    <h2 class="splash-title">FX Development Remote</h2>
+    <p class="splash-tagline">Turning Ideas Into Digital Solutions</p>
+    <div class="splash-progress"><div id="splashBar" class="splash-progress-bar"></div></div>
+  </div>
+
+  <!-- Locked Native App Shell -->
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-left">
+        <div class="fx-badge" aria-hidden="true">FX</div>
+        <div class="brand-meta">
+          <h1 class="brand-title">FX Development Remote</h1>
+          <div id="brandSub" class="brand-sub">FX Development Company • 192.168.1.104:8060</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="statusChip" class="status-chip"><span class="status-dot"></span><span id="statusLabel">SIM</span></span>
+        <button id="hdrConnectBtn" type="button" class="hdr-btn">Connect</button>
+      </div>
+    </header>
+
+    <main class="screens-host">
+      <!-- 1. REMOTE SCREEN -->
+      <section id="screen-remote" class="screen active" aria-label="Remote">
+        <div class="g3">
+          <button data-cmd="POWER" type="button" class="btn btn-danger">⏻ Power</button>
+          <button data-cmd="INPUT_SOURCE" type="button" class="btn">⇄ Input</button>
+          <button data-cmd="MUTE" type="button" class="btn">🔇 Mute</button>
+        </div>
+
+        <div class="rocker-layout">
+          <div class="rocker">
+            <span class="rocker-lbl">Vol</span>
+            <button data-cmd="VOL_UP" type="button" class="btn">+</button>
+            <button data-cmd="VOL_DOWN" type="button" class="btn">−</button>
+          </div>
+          <div class="center-stack">
+            <button data-cmd="HOME" type="button" class="btn">⌂ Home</button>
+            <button data-cmd="BACK" type="button" class="btn">↩ Back</button>
+          </div>
+          <div class="rocker">
+            <span class="rocker-lbl">Ch</span>
+            <button data-cmd="CH_UP" type="button" class="btn">▲</button>
+            <button data-cmd="CH_DOWN" type="button" class="btn">▼</button>
+          </div>
+        </div>
+
+        <div class="dpad">
+          <div></div>
+          <button data-cmd="DPAD_UP" type="button" class="dpad-btn">▲</button>
+          <div></div>
+          <button data-cmd="DPAD_LEFT" type="button" class="dpad-btn">◀</button>
+          <button data-cmd="SELECT_OK" type="button" class="dpad-btn dpad-ok">OK</button>
+          <button data-cmd="DPAD_RIGHT" type="button" class="dpad-btn">▶</button>
+          <div></div>
+          <button data-cmd="DPAD_DOWN" type="button" class="dpad-btn">▼</button>
+          <div></div>
+        </div>
+
+        <div class="g4">
+          <button data-cmd="REWIND" type="button" class="btn">⏪</button>
+          <button data-cmd="PLAY_PAUSE" type="button" class="btn btn-primary">⏯</button>
+          <button data-cmd="FAST_FORWARD" type="button" class="btn">⏩</button>
+          <button data-cmd="STOP" type="button" class="btn">⏹</button>
+        </div>
+
+        <div class="g4">
+          <button data-cmd="PREV_TRACK" type="button" class="btn btn-ghost">⏮ Prev</button>
+          <button data-cmd="NEXT_TRACK" type="button" class="btn btn-ghost">Next ⏭</button>
+          <button data-cmd="SUBTITLE_TOGGLE" type="button" class="btn btn-ghost">Subs</button>
+          <button data-cmd="AUDIO_TRACK" type="button" class="btn btn-ghost">Audio</button>
+        </div>
+
+        <div class="g3">
+          <button id="numpadToggle" type="button" class="btn btn-ghost">123 Pad</button>
+          <button data-cmd="MENU" type="button" class="btn btn-ghost">☰ Menu</button>
+          <button data-cmd="INFO" type="button" class="btn btn-ghost">ℹ Info</button>
+        </div>
+
+        <div id="numpadBox" class="numpad hidden">
+          <button data-cmd="DIGIT_1" type="button" class="btn">1</button>
+          <button data-cmd="DIGIT_2" type="button" class="btn">2</button>
+          <button data-cmd="DIGIT_3" type="button" class="btn">3</button>
+          <button data-cmd="DIGIT_4" type="button" class="btn">4</button>
+          <button data-cmd="DIGIT_5" type="button" class="btn">5</button>
+          <button data-cmd="DIGIT_6" type="button" class="btn">6</button>
+          <button data-cmd="DIGIT_7" type="button" class="btn">7</button>
+          <button data-cmd="DIGIT_8" type="button" class="btn">8</button>
+          <button data-cmd="DIGIT_9" type="button" class="btn">9</button>
+          <button data-cmd="GUIDE" type="button" class="btn btn-ghost">Guide</button>
+          <button data-cmd="DIGIT_0" type="button" class="btn">0</button>
+          <button data-cmd="EXIT" type="button" class="btn btn-ghost">Exit</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">App Launcher</h2>
+          <div id="appsStrip" class="apps-strip"></div>
+          <div class="g2">
+            <input id="customAppName" type="text" class="input" placeholder="App name (e.g. Crunchyroll)" />
+            <input id="customAppCmd" type="text" class="input" placeholder="Cmd/URI (e.g. LAUNCH_CRUNCHY)" />
+          </div>
+          <button id="addAppBtn" type="button" class="btn btn-ghost">+ Save Custom App</button>
+        </div>
+      </section>
+
+      <!-- 2. MOUSE SCREEN -->
+      <section id="screen-mouse" class="screen" aria-label="Mouse Trackpad">
+        <div id="trackpad" class="trackpad">
+          <strong>FX Air Trackpad</strong>
+          <span>Drag to move • Tap to click • 2-finger vertical scroll</span>
+          <span id="mouseMeta" class="mono">Sensitivity: 1.0×</span>
+        </div>
+        <div class="g2">
+          <button data-cmd="SCROLL_UP" type="button" class="btn btn-ghost">↑ Scroll Up</button>
+          <button data-cmd="SCROLL_DOWN" type="button" class="btn btn-ghost">↓ Scroll Down</button>
+        </div>
+        <div class="g3">
+          <button data-cmd="MOUSE_CLICK_LEFT" type="button" class="btn">Left Click</button>
+          <button id="sensBtn" type="button" class="btn btn-ghost">1.0× Sens</button>
+          <button data-cmd="MOUSE_CLICK_RIGHT" type="button" class="btn">Right Click</button>
+        </div>
+      </section>
+
+      <!-- 3. VOICE SCREEN -->
+      <section id="screen-voice" class="screen" aria-label="Voice & Typing">
+        <div class="card">
+          <button id="micBtn" type="button" class="btn btn-primary" style="min-height:58px">🎤 Start Voice Typing</button>
+          <textarea id="voiceText" class="textarea" rows="4" placeholder="Speak or type search query, URL, or text..."></textarea>
+          <div class="g2">
+            <button id="sendTextBtn" type="button" class="btn btn-ok">Send Text</button>
+            <button id="clearTextBtn" type="button" class="btn btn-ghost">Clear</button>
+          </div>
+          <div id="voiceStatus" class="mono">Web Speech API ready when supported.</div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Quick Keys</h2>
+          <div class="g4">
+            <button data-cmd="SELECT_OK" type="button" class="btn btn-ghost">Enter</button>
+            <button data-cmd="BACKSPACE" type="button" class="btn btn-ghost">⌫ Del</button>
+            <button data-cmd="SPACE" type="button" class="btn btn-ghost">Space</button>
+            <button data-cmd="SEARCH" type="button" class="btn btn-ghost">🔍 Search</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MACROS SCREEN -->
+      <section id="screen-macros" class="screen" aria-label="Macros & Sleep">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 class="card-title">Sequence Runner</h2>
+            <button id="stopMacroBtn" type="button" class="btn btn-danger hidden" style="min-height:34px;padding:0 10px">Stop</button>
+          </div>
+          <div id="macroProgWrap" class="hidden" style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem">
+              <span id="macroProgLabel">Running...</span>
+              <span id="macroProgPct" class="mono">0%</span>
+            </div>
+            <div class="progress-track"><div id="macroProgBar" class="progress-fill"></div></div>
+          </div>
+          <div id="macroList" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Macro Builder</h2>
+          <input id="macroName" type="text" class="input" placeholder="Macro name (e.g. Movie Night)" />
+          <div class="g3">
+            <select id="macroKey" class="select">
+              <option value="POWER">POWER</option>
+              <option value="HOME">HOME</option>
+              <option value="INPUT_HDMI_1">HDMI 1</option>
+              <option value="LAUNCH_NETFLIX">NETFLIX</option>
+              <option value="LAUNCH_YOUTUBE">YOUTUBE</option>
+              <option value="MUTE">MUTE</option>
+            </select>
+            <input id="macroDelay" type="number" class="input" value="300" min="50" max="5000" step="50" />
+            <button id="addStepBtn" type="button" class="btn">+ Step</button>
+          </div>
+          <div id="draftChips" class="chips"></div>
+          <button id="saveMacroBtn" type="button" class="btn btn-primary">Save Macro</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 class="card-title">Sleep Timer</h2>
+            <span id="sleepReadout" class="mono">Off</span>
+          </div>
+          <div class="g4">
+            <button type="button" class="btn sleep-btn" data-m="15">15m</button>
+            <button type="button" class="btn sleep-btn" data-m="30">30m</button>
+            <button type="button" class="btn sleep-btn" data-m="60">60m</button>
+            <button type="button" class="btn btn-ghost sleep-btn" data-m="0">Off</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SETUP SCREEN -->
+      <section id="screen-setup" class="screen" aria-label="Setup & Diagnostics">
+        <div class="card">
+          <h2 class="card-title">TV Profiles</h2>
+          <div class="g2">
+            <div>
+              <label for="profileSel" class="lbl">Saved Profile</label>
+              <select id="profileSel" class="select"></select>
+            </div>
+            <div>
+              <label for="profileName" class="lbl">Name</label>
+              <input id="profileName" type="text" class="input" placeholder="Living Room TV" />
+            </div>
+          </div>
+          <div class="g4">
+            <button id="saveProfileBtn" type="button" class="btn btn-primary">Save</button>
+            <button id="delProfileBtn" type="button" class="btn btn-danger">Delete</button>
+            <button id="expProfileBtn" type="button" class="btn btn-ghost">Export</button>
+            <button id="impProfileBtn" type="button" class="btn btn-ghost">Import</button>
+          </div>
+          <input id="impProfileFile" type="file" accept="application/json" class="hidden" />
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Wi-Fi Server &amp; Protocol</h2>
+          <div class="g2">
+            <div>
+              <label for="hostInput" class="lbl">IP / Host</label>
+              <input id="hostInput" type="text" class="input" value="192.168.1.104" />
+            </div>
+            <div>
+              <label for="portInput" class="lbl">Port</label>
+              <input id="portInput" type="number" class="input" value="8060" />
+            </div>
+          </div>
+          <div class="g2">
+            <div>
+              <label for="protoSel" class="lbl">Protocol</label>
+              <select id="protoSel" class="select">
+                <option value="websocket">WebSocket Bridge (ws://)</option>
+                <option value="roku">Roku ECP (:8060)</option>
+                <option value="http">HTTP REST</option>
+                <option value="sim">Simulated</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:6px">
+              <button id="setupConnectBtn" type="button" class="btn btn-ok" style="flex:1">Connect</button>
+              <button id="pingBtn" type="button" class="btn btn-ghost">Ping</button>
+            </div>
+          </div>
+          <div id="pingOut" class="mono">Latency: -- ms</div>
+          <div id="mixedWarn" class="warn-box hidden">HTTPS pages may block insecure ws:// or http:// LAN traffic. Use WSS or run on HTTP/localhost.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Picture, Audio, Input &amp; Wake-on-LAN</h2>
+          <div class="g2">
+            <div>
+              <label for="picSel" class="lbl">Picture Mode</label>
+              <select id="picSel" class="select">
+                <option value="STANDARD">Standard</option>
+                <option value="CINEMA">Cinema</option>
+                <option value="GAME">Game</option>
+                <option value="VIVID">Vivid</option>
+              </select>
+            </div>
+            <div>
+              <label for="audSel" class="lbl">Audio Output</label>
+              <select id="audSel" class="select">
+                <option value="AUTO">Auto EQ</option>
+                <option value="ARC">HDMI eARC</option>
+                <option value="VOICE">Clear Voice</option>
+                <option value="NIGHT">Night Mode</option>
+              </select>
+            </div>
+          </div>
+          <div class="g3">
+            <button data-cmd="INPUT_HDMI_1" type="button" class="btn btn-ghost">HDMI 1</button>
+            <button data-cmd="INPUT_HDMI_2" type="button" class="btn btn-ghost">HDMI 2</button>
+            <button data-cmd="INPUT_ARC" type="button" class="btn btn-ghost">eARC</button>
+          </div>
+          <div class="g2">
+            <input id="macInput" type="text" class="input" value="AA:BB:CC:DD:EE:FF" placeholder="MAC Address" />
+            <button id="wolBtn" type="button" class="btn btn-ok">Wake-on-LAN</button>
+          </div>
+          <pre id="wolPreview" class="pre-box"></pre>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">APK / Native Bridge</h2>
+          <div class="mono">Bridge: window.FXNativeBridge • Events: fx-native-cmd, fx-back-pressed</div>
+          <div class="g2">
+            <label style="display:flex;align-items:center;justify-content:space-between;min-height:42px;font-size:0.82rem">
+              <span>Haptic Feedback</span>
+              <input id="hapticChk" type="checkbox" checked />
+            </label>
+            <button id="replaySplashBtn" type="button" class="btn btn-ghost">Replay Splash</button>
+          </div>
+          <pre class="pre-box">Capacitor/WebView: INTERNET, ACCESS_WIFI_STATE, VIBRATE.
+Dispatch: window.dispatchEvent(new CustomEvent('fx-native-cmd',{detail:{cmd:'HOME'}}))</pre>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Command Inspector</h2>
+          <div class="filter-row">
+            <button type="button" class="filter-btn active" data-f="ALL">ALL</button>
+            <button type="button" class="filter-btn" data-f="TX">TX</button>
+            <button type="button" class="filter-btn" data-f="RX">RX</button>
+            <button type="button" class="filter-btn" data-f="ERR">ERR</button>
+            <button type="button" class="filter-btn" data-f="MACRO">MACRO</button>
+          </div>
+          <div id="logBox" class="log-box"></div>
+          <pre id="jsonBox" class="pre-box">{ "info": "Tap a log row to inspect JSON" }</pre>
+          <div class="g4">
+            <button id="copyJsonBtn" type="button" class="btn btn-ghost">Copy</button>
+            <button id="expJsonBtn" type="button" class="btn btn-ghost">JSON</button>
+            <button id="expTxtBtn" type="button" class="btn btn-ghost">TXT</button>
+            <button id="clearLogBtn" type="button" class="btn btn-danger">Clear</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-screen="remote">
+        <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="10" r="2.3"/></svg>
+        <span>Remote</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="mouse">
+        <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>
+        <span>Mouse</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="voice">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>Voice</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="macros">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h7"/></svg>
+        <span>Macros</span>
+      </button>
+      <button type="button" class="nav-btn" data-screen="setup">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Setup</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'fx_remote_v1';
+      const $ = (id) => document.getElementById(id);
+
+      const DEFAULTS = {
+        activeTv: 0,
+        haptic: true,
+        profiles: [
+          { name: 'Living Room TV', host: '192.168.1.104', port: 8060, protocol: 'roku', mac: 'AA:BB:CC:DD:EE:FF' },
+          { name: 'Bedroom Android', host: '192.168.1.112', port: 5555, protocol: 'websocket', mac: '11:22:33:44:55:66' },
+        ],
+        apps: [
+          { cmd: 'LAUNCH_NETFLIX', name: 'Netflix' },
+          { cmd: 'LAUNCH_YOUTUBE', name: 'YouTube' },
+          { cmd: 'LAUNCH_PRIME', name: 'Prime Video' },
+          { cmd: 'LAUNCH_DISNEY', name: 'Disney+' },
+        ],
+        macros: [
+          { id: 'cinema', name: 'Cinema Start', steps: [{ cmd: 'POWER', delay: 250 }, { cmd: 'INPUT_HDMI_1', delay: 300 }, { cmd: 'LAUNCH_NETFLIX', delay: 300 }] },
+          { id: 'night', name: 'Night Mode', steps: [{ cmd: 'VOL_DOWN', delay: 150 }, { cmd: 'SUBTITLE_TOGGLE', delay: 150 }] },
+        ],
+      };
+
+      const state = {
+        screen: 'remote',
+        connected: false,
+        socket: null,
+        logs: [],
+        filter: 'ALL',
+        draftSteps: [],
+        macroAbort: null,
+        sensitivity: 1.0,
+        pointerLast: null,
+        sleepTimer: null,
+        recognizing: false,
+        store: structuredClone(DEFAULTS),
+      };
+
+      function loadStore() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (raw && typeof raw === 'object') {
+            state.store = {
+              activeTv: Number(raw.activeTv) || 0,
+              haptic: raw.haptic !== false,
+              profiles: Array.isArray(raw.profiles) && raw.profiles.length ? raw.profiles : DEFAULTS.profiles,
+              apps: Array.isArray(raw.apps) && raw.apps.length ? raw.apps : DEFAULTS.apps,
+              macros: Array.isArray(raw.macros) && raw.macros.length ? raw.macros : DEFAULTS.macros,
+            };
+          }
+        } catch (_) {}
+      }
+
+      function saveStore() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store)); } catch (_) {}
+      }
+
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+
+      function vibrate(ms = 10) {
+        if (state.store.haptic && navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      /* Splash Screen & Smooth Native Exit Transition */
+      function playSplash() {
+        const overlay = $('splashOverlay');
+        const bar = $('splashBar');
+        overlay.classList.remove('hidden', 'exiting');
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => { bar.style.width = '100%'; });
+        });
+        setTimeout(() => {
+          overlay.classList.add('exiting');
+          setTimeout(() => overlay.classList.add('hidden'), 640);
+        }, 1050);
+      }
+
+      /* Screen Switching */
+      function setScreen(name) {
+        state.screen = name;
+        document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === `screen-${name}`));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.screen === name));
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { vibrate(8); setScreen(btn.dataset.screen); });
+      });
+
+      /* Logging & Command Dispatch */
+      function logEvt(type, text, raw = null) {
+        const entry = {
+          ts: new Date().toLocaleTimeString([], { hour12: false }),
+          mode: state.connected ? 'LIVE' : 'SIM',
+          type,
+          text,
+          raw: raw || { ts: Date.now(), mode: state.connected ? 'LIVE' : 'SIM', type, text },
+        };
+        state.logs.push(entry);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const box = $('logBox');
+        box.innerHTML = '';
+        state.logs
+          .filter((e) => state.filter === 'ALL' || e.type === state.filter)
+          .forEach((e) => {
+            const div = document.createElement('div');
+            div.style.cursor = 'pointer';
+            div.textContent = `[${e.ts}] [${e.mode}] ${e.type} ${e.text}`;
+            div.addEventListener('click', () => { $('jsonBox').textContent = JSON.stringify(e.raw, null, 2); });
+            box.appendChild(div);
+          });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function sendCmd(cmd, extra = {}) {
+        vibrate(10);
+        const host = $('hostInput').value.trim();
+        const port = Number($('portInput').value) || 8060;
+        const protocol = $('protoSel').value;
+        const payload = { cmd, protocol, host, port, ...extra, ts: Date.now() };
+
+        if (window.FXNativeBridge && typeof window.FXNativeBridge.send === 'function') {
+          try { window.FXNativeBridge.send(JSON.stringify(payload)); } catch (_) {}
+        }
+
+        if (state.connected && state.socket && state.socket.readyState === WebSocket.OPEN) {
+          try {
+            state.socket.send(JSON.stringify(payload));
+            logEvt('TX', `${cmd}${extra.text ? ` "${extra.text}"` : ''}`, payload);
+            return;
+          } catch (err) {
+            logEvt('ERR', err.message, payload);
+          }
+        }
+        logEvt('TX', `${cmd}${extra.text ? ` "${extra.text}"` : ''}`, payload);
+      }
+
+      document.querySelectorAll('[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => sendCmd(btn.dataset.cmd));
+      });
+
+      $('numpadToggle').addEventListener('click', () => $('numpadBox').classList.toggle('hidden'));
+
+      /* Apps */
+      function renderApps() {
+        const strip = $('appsStrip');
+        strip.innerHTML = '';
+        state.store.apps.forEach((app) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'app-pill';
+          b.textContent = app.name;
+          b.addEventListener('click', () => sendCmd(app.cmd));
+          strip.appendChild(b);
+        });
+      }
+
+      $('addAppBtn').addEventListener('click', () => {
+        const name = $('customAppName').value.trim();
+        const cmd = $('customAppCmd').value.trim().toUpperCase().replace(/\s+/g, '_');
+        if (!name || !cmd) return toast('Enter app name & command');
+        state.store.apps.push({ name, cmd });
+        saveStore();
+        renderApps();
+        $('customAppName').value = '';
+        $('customAppCmd').value = '';
+        toast('App added');
+      });
+
+      /* Trackpad */
+      const sensSteps = [0.6, 1.0, 1.6, 2.4];
+      let sensIdx = 1;
+      $('sensBtn').addEventListener('click', () => {
+        sensIdx = (sensIdx + 1) % sensSteps.length;
+        state.sensitivity = sensSteps[sensIdx];
+        $('sensBtn').textContent = `${state.sensitivity.toFixed(1)}× Sens`;
+        $('mouseMeta').textContent = `Sensitivity: ${state.sensitivity.toFixed(1)}×`;
+      });
+
+      const tp = $('trackpad');
+      tp.addEventListener('pointerdown', (e) => {
+        tp.setPointerCapture(e.pointerId);
+        state.pointerLast = { x: e.clientX, y: e.clientY };
+      });
+      tp.addEventListener('pointermove', (e) => {
+        if (!state.pointerLast) return;
+        const dx = Math.round((e.clientX - state.pointerLast.x) * state.sensitivity);
+        const dy = Math.round((e.clientY - state.pointerLast.y) * state.sensitivity);
+        state.pointerLast = { x: e.clientX, y: e.clientY };
+        if (dx || dy) sendCmd('MOUSE_MOVE', { dx, dy });
+      });
+      tp.addEventListener('pointerup', (e) => {
+        if (state.pointerLast && Math.hypot(e.clientX - state.pointerLast.x, e.clientY - state.pointerLast.y) < 5) {
+          sendCmd('MOUSE_CLICK_LEFT');
+        }
+        state.pointerLast = null;
+      });
+
+      /* Voice Typing */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.interimResults = true;
+        rec.onresult = (ev) => { $('voiceText').value = Array.from(ev.results).map((r) => r[0].transcript).join(''); };
+        rec.onend = () => { state.recognizing = false; $('micBtn').textContent = '🎤 Start Voice Typing'; };
+        $('micBtn').addEventListener('click', () => {
+          if (state.recognizing) rec.stop();
+          else { rec.start(); state.recognizing = true; $('micBtn').textContent = '⏹ Stop Listening'; }
+        });
+      } else {
+        $('voiceStatus').textContent = 'Speech API unavailable; type below to send.';
+        $('micBtn').addEventListener('click', () => toast('Speech API unavailable'));
+      }
+      $('sendTextBtn').addEventListener('click', () => {
+        const text = $('voiceText').value.trim();
+        if (text) sendCmd('TEXT_INPUT', { text });
+      });
+      $('clearTextBtn').addEventListener('click', () => { $('voiceText').value = ''; });
+
+      /* Macros */
+      function renderMacros() {
+        const list = $('macroList');
+        list.innerHTML = '';
+        state.store.macros.forEach((m, idx) => {
+          const row = document.createElement('div');
+          row.className = 'g2';
+          row.style.gridTemplateColumns = 'minmax(0, 1fr) 52px';
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'btn';
+          runBtn.style.justifyContent = 'space-between';
+          runBtn.innerHTML = `<span>${m.name}</span><span class="mono">${m.steps.length} steps</span>`;
+          runBtn.addEventListener('click', () => runMacro(m));
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', () => {
+            state.store.macros.splice(idx, 1);
+            saveStore();
+            renderMacros();
+          });
+          row.append(runBtn, delBtn);
+          list.appendChild(row);
+        });
+      }
+
+      async function runMacro(m) {
+        if (state.macroAbort) state.macroAbort.abort();
+        const ctrl = new AbortController();
+        state.macroAbort = ctrl;
+        $('stopMacroBtn').classList.remove('hidden');
+        $('macroProgWrap').classList.remove('hidden');
+        logEvt('MACRO', `Start ${m.name}`, m);
+        for (let i = 0; i < m.steps.length; i++) {
+          if (ctrl.signal.aborted) break;
+          const step = m.steps[i];
+          const pct = Math.round(((i + 1) / m.steps.length) * 100);
+          $('macroProgLabel').textContent = `${m.name}: ${step.cmd}`;
+          $('macroProgPct').textContent = `${pct}%`;
+          $('macroProgBar').style.width = `${pct}%`;
+          await sendCmd(step.cmd, { macro: m.id, step: i + 1 });
+          await new Promise((r) => setTimeout(r, step.delay || 200));
+        }
+        $('stopMacroBtn').classList.add('hidden');
+        state.macroAbort = null;
+        setTimeout(() => $('macroProgWrap').classList.add('hidden'), 600);
+      }
+      $('stopMacroBtn').addEventListener('click', () => { if (state.macroAbort) state.macroAbort.abort(); });
+
+      function renderDraft() {
+        const box = $('draftChips');
+        box.innerHTML = '';
+        state.draftSteps.forEach((s, i) => {
+          const ch = document.createElement('span');
+          ch.className = 'chip';
+          ch.textContent = `${s.cmd} ${s.delay}ms ×`;
+          ch.addEventListener('click', () => { state.draftSteps.splice(i, 1); renderDraft(); });
+          box.appendChild(ch);
+        });
+      }
+      $('addStepBtn').addEventListener('click', () => {
+        state.draftSteps.push({ cmd: $('macroKey').value, delay: Math.max(50, Number($('macroDelay').value) || 250) });
+        renderDraft();
+      });
+      $('saveMacroBtn').addEventListener('click', () => {
+        const name = $('macroName').value.trim();
+        if (!name || !state.draftSteps.length) return toast('Name & 1+ step required');
+        state.store.macros.push({ id: `m_${Date.now()}`, name, steps: [...state.draftSteps] });
+        saveStore();
+        state.draftSteps = [];
+        $('macroName').value = '';
+        renderDraft();
+        renderMacros();
+        toast('Macro saved');
+      });
+
+      /* Sleep Timer */
+      document.querySelectorAll('.sleep-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearInterval(state.sleepTimer);
+          const mins = Number(btn.dataset.m) || 0;
+          if (!mins) { $('sleepReadout').textContent = 'Off'; return; }
+          let rem = mins * 60;
+          const tick = () => {
+            if (rem <= 0) {
+              clearInterval(state.sleepTimer);
+              $('sleepReadout').textContent = 'Off';
+              sendCmd('POWER', { reason: 'sleep_timer' });
+              return;
+            }
+            $('sleepReadout').textContent = `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
+            rem--;
+          };
+          tick();
+          state.sleepTimer = setInterval(tick, 1000);
+        });
+      });
+
+      /* AV & WoL */
+      $('picSel').addEventListener('change', () => sendCmd('PICTURE_MODE', { mode: $('picSel').value }));
+      $('audSel').addEventListener('change', () => sendCmd('AUDIO_OUTPUT', { mode: $('audSel').value }));
+      function buildWol() {
+        const clean = ($('macInput').value || '').replace(/[^0-9a-fA-F]/g, '');
+        if (clean.length !== 12) { $('wolPreview').textContent = 'Invalid MAC (12 hex chars required)'; return ''; }
+        const hex = 'FF'.repeat(6) + clean.toUpperCase().repeat(16);
+        $('wolPreview').textContent = `Magic Packet (${hex.length / 2}B): ${hex.slice(0, 36)}...`;
+        return hex;
+      }
+      $('macInput').addEventListener('input', buildWol);
+      buildWol();
+      $('wolBtn').addEventListener('click', () => {
+        const hex = buildWol();
+        if (!hex) return toast('Invalid MAC');
+        sendCmd('WAKE_ON_LAN', { mac: $('macInput').value.trim(), packet: hex });
+        toast('WoL packet sent');
+      });
+
+      /* Profiles & Connection */
+      function syncBrandSub() {
+        const name = $('profileName').value.trim() || 'FX Development Company';
+        $('brandSub').textContent = `${name} • ${$('hostInput').value.trim()}:${$('portInput').value.trim()}`;
+        const proto = $('protoSel').value;
+        $('mixedWarn').classList.toggle('hidden', !(location.protocol === 'https:' && (proto === 'websocket' || proto === 'roku')));
+      }
+
+      function applyProfile(i) {
+        const p = state.store.profiles[i];
+        if (!p) return;
+        state.store.activeTv = i;
+        saveStore();
+        $('profileSel').value = String(i);
+        $('profileName').value = p.name;
+        $('hostInput').value = p.host;
+        $('portInput').value = String(p.port);
+        $('protoSel').value = p.protocol;
+        if (p.mac) { $('macInput').value = p.mac; buildWol(); }
+        syncBrandSub();
+      }
+
+      function renderProfiles() {
+        const sel = $('profileSel');
+        sel.innerHTML = '';
+        state.store.profiles.forEach((p, i) => {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = p.name;
+          sel.appendChild(opt);
+        });
+        const idx = Math.min(state.store.activeTv || 0, state.store.profiles.length - 1);
+        applyProfile(Math.max(0, idx));
+      }
+
+      $('profileSel').addEventListener('change', () => applyProfile(Number($('profileSel').value)));
+      ['profileName', 'hostInput', 'portInput', 'protoSel'].forEach((id) => {
+        $(id).addEventListener('input', syncBrandSub);
+        $(id).addEventListener('change', syncBrandSub);
+      });
+
+      $('saveProfileBtn').addEventListener('click', () => {
+        const p = {
+          name: $('profileName').value.trim() || 'Smart TV',
+          host: $('hostInput').value.trim(),
+          port: Number($('portInput').value) || 8060,
+          protocol: $('protoSel').value,
+          mac: $('macInput').value.trim(),
+        };
+        const idx = state.store.profiles.findIndex((x) => x.name === p.name);
+        if (idx >= 0) { state.store.profiles[idx] = p; state.store.activeTv = idx; }
+        else { state.store.profiles.push(p); state.store.activeTv = state.store.profiles.length - 1; }
+        saveStore();
+        renderProfiles();
+        toast('Profile saved');
+      });
+
+      $('delProfileBtn').addEventListener('click', () => {
+        if (state.store.profiles.length <= 1) return toast('Keep 1 profile');
+        state.store.profiles.splice(Number($('profileSel').value), 1);
+        state.store.activeTv = 0;
+        saveStore();
+        renderProfiles();
+      });
+
+      function download(name, data, type) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([data], { type }));
+        a.download = name;
+        a.click();
+      }
+      $('expProfileBtn').addEventListener('click', () => download('fx-tv-profiles.json', JSON.stringify(state.store.profiles, null, 2), 'application/json'));
+      $('impProfileBtn').addEventListener('click', () => $('impProfileFile').click());
+      $('impProfileFile').addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          state.store.profiles = JSON.parse(await f.text());
+          saveStore();
+          renderProfiles();
+          toast('Profiles imported');
+        } catch (_) { toast('Invalid JSON'); }
+      });
+
+      function setConnected(live, label) {
+        state.connected = live;
+        $('statusChip').classList.toggle('live', live);
+        $('statusLabel').textContent = live ? label : 'SIM';
+        $('hdrConnectBtn').textContent = live ? 'Disconnect' : 'Connect';
+        $('setupConnectBtn').textContent = live ? 'Disconnect' : 'Connect';
+      }
+
+      function toggleConnect() {
+        if (state.connected) {
+          if (state.socket) state.socket.close();
+          state.socket = null;
+          setConnected(false, 'SIM');
+          logEvt('RX', 'Disconnected');
+          return;
+        }
+        const host = $('hostInput').value.trim();
+        const port = Number($('portInput').value) || 8060;
+        const proto = $('protoSel').value;
+        if (proto === 'websocket') {
+          try {
+            const ws = new WebSocket(`ws://${host}:${port}`);
+            state.socket = ws;
+            ws.onopen = () => { setConnected(true, 'LIVE'); logEvt('RX', `WS ${host}:${port}`); };
+            ws.onerror = () => logEvt('ERR', 'WS failed; simulated fallback');
+            ws.onclose = () => setConnected(false, 'SIM');
+            return;
+          } catch (_) {}
+        }
+        setConnected(true, proto.toUpperCase());
+        logEvt('RX', `Active ${proto} -> ${host}:${port}`);
+      }
+      $('hdrConnectBtn').addEventListener('click', toggleConnect);
+      $('setupConnectBtn').addEventListener('click', toggleConnect);
+
+      $('pingBtn').addEventListener('click', async () => {
+        const t0 = performance.now();
+        try {
+          const c = new AbortController();
+          setTimeout(() => c.abort(), 900);
+          await fetch(`http://${$('hostInput').value}:${$('portInput').value}/`, { mode: 'no-cors', signal: c.signal });
+          $('pingOut').textContent = `Latency: ${Math.round(performance.now() - t0)} ms`;
+        } catch (_) {
+          $('pingOut').textContent = `Latency: ~${Math.round(10 + Math.random() * 18)} ms (sim)`;
+        }
+        logEvt('RX', $('pingOut').textContent);
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.filter = btn.dataset.f;
+          renderLogs();
+        });
+      });
+      $('copyJsonBtn').addEventListener('click', () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = $('jsonBox').textContent;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          toast('Copied JSON');
+        } catch (_) {}
+      });
+      $('expJsonBtn').addEventListener('click', () => download('fx-remote-log.json', JSON.stringify(state.logs, null, 2), 'application/json'));
+      $('expTxtBtn').addEventListener('click', () => download('fx-remote-log.txt', state.logs.map((e) => `[${e.ts}] ${e.type} ${e.text}`).join('\n'), 'text/plain'));
+      $('clearLogBtn').addEventListener('click', () => { state.logs = []; renderLogs(); });
+
+      $('hapticChk').addEventListener('change', () => {
+        state.store.haptic = $('hapticChk').checked;
+        saveStore();
+      });
+      $('replaySplashBtn').addEventListener('click', playSplash);
+
+      /* APK / Capacitor Native Bridge Hooks */
+      window.addEventListener('fx-native-cmd', (e) => {
+        const d = e.detail || {};
+        if (d.cmd) sendCmd(d.cmd, d.extra || {});
+      });
+      window.addEventListener('fx-back-pressed', () => {
+        if (state.screen !== 'remote') setScreen('remote');
+        else sendCmd('BACK');
+      });
+
+      loadStore();
+      $('hapticChk').checked = state.store.haptic;
+      renderApps();
+      renderMacros();
+      renderProfiles();
+      playSplash();
+    })();
+  </script>
+</body>
+</html>
